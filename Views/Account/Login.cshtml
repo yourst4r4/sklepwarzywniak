@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Logowanie";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page">
+    <div class="account-card">
+
+        <h1>Witaj ponownie!</h1>
+
+        <p class="account-subtitle">
+            Zaloguj się i wróć do swojego Warzywniaka.
+        </p>
+
+        <form asp-controller="Account"
+              asp-action="Login"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-errors"></div>
+
+            <div class="form-group">
+                <label for="login">Login lub e-mail</label>
+                <input id="login"
+                       name="login"
+                       class="form-control"
+                       placeholder="Twój login lub adres e-mail"
+                       autocomplete="username" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Hasło</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       class="form-control"
+                       placeholder="Twoje hasło"
+                       autocomplete="current-password" />
+            </div>
+
+            <button type="submit" class="account-button">
+                Zaloguj się
+            </button>
+        </form>
+
+        <p class="account-switch">
+            Nie masz jeszcze konta?
+            <a asp-controller="Account" asp-action="Register">
+                Zarejestruj się
+            </a>
+        </p>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
