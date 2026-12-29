@@ -22,4 +22,21 @@ public class ProductsController : Controller
 
         return View(products);
     }
+
+    public async Task<IActionResult> Details(long id)
+    {
+        var product = await _context.Products
+            .Include(product => product.VatRate)
+            .FirstOrDefaultAsync(product =>
+                product.Id == id &&
+                product.IsVisible &&
+                product.DeletedAt == null);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return View(product);
+    }
 }

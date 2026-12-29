@@ -1,12 +1,21 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Warzywniak.Data;
 using Warzywniak.Models;
 
 namespace Warzywniak.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
         {
             var visitCount = HttpContext.Session.GetInt32("VisitCount") ?? 0;
             visitCount++;
@@ -14,7 +23,11 @@ namespace Warzywniak.Controllers
             HttpContext.Session.SetInt32("VisitCount", visitCount);
             ViewBag.VisitCount = visitCount;
 
-            return View();
+            var products = await _context.Products
+                .Where(product => product.IsVisible && product.DeletedAt == null)
+                .ToListAsync();
+
+            return View(products);
         }
 
         public IActionResult Privacy()

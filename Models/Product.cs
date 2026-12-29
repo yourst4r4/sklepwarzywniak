@@ -22,6 +22,9 @@ public class Product
     [Column("description")]
     public string? Description { get; set; }
 
+    [Column("image_url")]
+    public string? ImageUrl { get; set; }
+
     [Column("price_net")]
     public decimal PriceNet { get; set; }
 
