@@ -2,8 +2,9 @@
 
 @{
     ViewData["Title"] = Model.Name;
-    var vatRate = Model.VatRate?.Rate ?? 0;
-    var grossPrice = Model.PriceNet * (1 + vatRate / 100);
+    var showNetPrices = Context.Session.GetString("ShowNetPrices") == bool.TrueString;
+    var vatRate = Model.VatRate?.Rate ?? 0m;
+    var grossPrice = Math.Round(Model.PriceNet * (1m + vatRate / 100m), 2, MidpointRounding.AwayFromZero);
 }
 
 <div class="container py-4">
@@ -29,12 +30,33 @@
             </p>
 
             <p class="fs-5 mb-1">
-                Cena netto: <strong>@Model.PriceNet.ToString("0.00") zł</strong>
+                @if (showNetPrices)
+                {
+                    <span>Cena netto: <strong>@Model.PriceNet.ToString("0.00") zł</strong></span>
+                }
+                else
+                {
+                    <span>Cena brutto: <strong>@grossPrice.ToString("0.00") zł</strong></span>
+                }
             </p>
 
-            <p class="fs-5">
-                Cena brutto: <strong>@grossPrice.ToString("0.00") zł</strong>
+            <p class="text-muted">
+                @if (Model.VatRate?.IsExempt == true)
+                {
+                    <span>Zwolnienie z VAT</span>
+                }
+                else if (Model.VatRate != null)
+                {
+                    <span>Stawka VAT: @Model.VatRate.Rate.ToString("0.##")%</span>
+                }
             </p>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="EditVatRate" asp-route-id="@Model.Id" class="btn btn-outline-secondary mb-3">
+                    Zmień stawkę VAT
+                </a>
+            }
 
             <form asp-controller="Cart" asp-action="Add" method="post">
                 @Html.AntiForgeryToken()

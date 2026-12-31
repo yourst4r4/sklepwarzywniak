@@ -1,11 +1,23 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warzywniak.Data;
+using Warzywniak.Models;
+using Warzywniak.ViewModels;
 
 namespace Warzywniak.Controllers;
 
 public class ProductsController : Controller
 {
+    private static readonly (decimal Rate, bool IsExempt, string Name)[] LegalVatRates =
+    {
+        (23m, false, "Stawka podstawowa"),
+        (8m, false, "Stawka obniżona"),
+        (5m, false, "Stawka obniżona"),
+        (0m, false, "Stawka zerowa"),
+        (0m, true, "Zwolnienie z VAT")
+    };
+
     private readonly ApplicationDbContext _context;
 
     public ProductsController(ApplicationDbContext context)
@@ -16,11 +28,102 @@ public class ProductsController : Controller
     public async Task<IActionResult> List()
     {
         var products = await _context.Products
+            .Include(product => product.VatRate)
             .Where(product => product.IsVisible && product.DeletedAt == null)
             .OrderBy(product => product.Name)
             .ToListAsync();
 
+        ViewBag.ShowNetPrices = HttpContext.Session.GetString("ShowNetPrices") == bool.TrueString;
         return View(products);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet]
+    public async Task<IActionResult> EditVatRate(long id)
+    {
+        var product = await _context.Products
+            .FirstOrDefaultAsync(product => product.Id == id && product.DeletedAt == null);
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        var model = new ProductVatRateViewModel
+        {
+            ProductId = product.Id,
+            ProductName = product.Name,
+            VatRateId = product.VatRateId,
+            VatRates = await GetLegalVatRatesAsync()
+        };
+
+        return View(model);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditVatRate(ProductVatRateViewModel model)
+    {
+        var product = await _context.Products
+            .FirstOrDefaultAsync(product => product.Id == model.ProductId && product.DeletedAt == null);
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        var selectedRate = await _context.VatRates.FindAsync(model.VatRateId);
+        if (selectedRate == null || !LegalVatRates.Any(legalRate =>
+                legalRate.Rate == selectedRate.Rate && legalRate.IsExempt == selectedRate.IsExempt))
+        {
+            ModelState.AddModelError(nameof(model.VatRateId), "Wybierz stawkę z listy obowiązujących stawek VAT.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.ProductId = product.Id;
+            model.ProductName = product.Name;
+            model.VatRates = await GetLegalVatRatesAsync();
+            return View(model);
+        }
+
+        product.VatRateId = selectedRate!.Id;
+        await _context.SaveChangesAsync();
+        TempData["VatRateSaved"] = "Stawka VAT produktu została zapisana.";
+        return RedirectToAction(nameof(List));
+    }
+
+    private async Task<List<VatRate>> GetLegalVatRatesAsync()
+    {
+        var rates = await _context.VatRates.ToListAsync();
+        foreach (var legalRate in LegalVatRates)
+        {
+            var existingRate = rates.FirstOrDefault(rate =>
+                rate.Rate == legalRate.Rate && rate.IsExempt == legalRate.IsExempt);
+
+            if (existingRate == null)
+            {
+                existingRate = new VatRate
+                {
+                    Rate = legalRate.Rate,
+                    IsExempt = legalRate.IsExempt,
+                    Name = legalRate.Name
+                };
+                _context.VatRates.Add(existingRate);
+                rates.Add(existingRate);
+            }
+            else
+            {
+                existingRate.Name = legalRate.Name;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        return rates
+            .Where(rate => LegalVatRates.Any(legalRate =>
+                legalRate.Rate == rate.Rate && legalRate.IsExempt == rate.IsExempt))
+            .OrderBy(rate => rate.IsExempt)
+            .ThenByDescending(rate => rate.Rate)
+            .ToList();
     }
 
     public async Task<IActionResult> Details(long id)

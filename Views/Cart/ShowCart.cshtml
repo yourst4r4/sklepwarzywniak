@@ -3,7 +3,14 @@
 
 @{
     ViewData["Title"] = "Koszyk";
-    var total = Model.Sum(item => item.Product.PriceNet * item.Quantity);
+    var showNetPrices = Context.Session.GetString("ShowNetPrices") == bool.TrueString;
+    var total = Model.Sum(item =>
+    {
+        var unitPrice = showNetPrices
+            ? item.Product.PriceNet
+            : Math.Round(item.Product.PriceNet * (1m + (item.Product.VatRate?.Rate ?? 0m) / 100m), 2, MidpointRounding.AwayFromZero);
+        return unitPrice * item.Quantity;
+    });
 }
 
 <div class="container py-4">
@@ -27,7 +34,23 @@
                     <div>
                         <strong>@item.Product.Name</strong>
                         <div>
-                            Cena: @item.Product.PriceNet.ToString("0.00") zl netto
+                            @if (showNetPrices)
+                            {
+                                <span>Cena: @item.Product.PriceNet.ToString("0.00") zł netto</span>
+                            }
+                            else
+                            {
+                                var grossPrice = Math.Round(item.Product.PriceNet * (1m + (item.Product.VatRate?.Rate ?? 0m) / 100m), 2, MidpointRounding.AwayFromZero);
+                                <span>Cena: @grossPrice.ToString("0.00") zł brutto</span>
+                            }
+                            @if (item.Product.VatRate?.IsExempt == true)
+                            {
+                                <span class="d-block text-muted small">Zwolnienie z VAT</span>
+                            }
+                            else if (item.Product.VatRate != null)
+                            {
+                                <span class="d-block text-muted small">VAT @item.Product.VatRate.Rate.ToString("0.##")%</span>
+                            }
                         </div>
                     </div>
 
@@ -56,8 +79,11 @@
                     </div>
 
                     <div>
+                        @{ var lineTotal = showNetPrices
+                               ? item.Product.PriceNet * item.Quantity
+                               : Math.Round(item.Product.PriceNet * (1m + (item.Product.VatRate?.Rate ?? 0m) / 100m), 2, MidpointRounding.AwayFromZero) * item.Quantity; }
                         <strong>
-                            @((item.Product.PriceNet * item.Quantity).ToString("0.00")) zl netto
+                            @lineTotal.ToString("0.00") zł @(showNetPrices ? "netto" : "brutto")
                         </strong>
                     </div>
 
@@ -74,7 +100,7 @@
             }
         </div>
 
-        <h3>Suma: @total.ToString("0.00") zl netto</h3>
+        <h3>Suma: @total.ToString("0.00") zł @(showNetPrices ? "netto" : "brutto")</h3>
 
         <div class="mt-3">
             <a asp-controller="Products" asp-action="List" class="btn btn-secondary">

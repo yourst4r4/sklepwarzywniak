@@ -224,6 +224,15 @@
                             <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
 
                                 <li>
+                                    <a class="dropdown-item py-2"
+                                       asp-controller="Account"
+                                       asp-action="Profile">
+                                        <i class="bi bi-gear me-2"></i>
+                                        Ustawienia profilu
+                                    </a>
+                                </li>
+
+                                <li>
                                     <form asp-controller="Account"
                                           asp-action="Logout"
                                           method="post">

@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Warzywniak.Data;
 using Warzywniak.Models;
+using Warzywniak.ViewModels;
 using Microsoft.AspNetCore.Http;
 
 namespace Warzywniak.Controllers;
@@ -135,6 +137,55 @@ public class AccountController : Controller
 
 
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var userIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!long.TryParse(userIdText, out var userId))
+        {
+            return Challenge();
+        }
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        return View(new ProfileViewModel { ShowNetPrices = user.ShowNetPrices });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Profile(ProfileViewModel model)
+    {
+        var userIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!long.TryParse(userIdText, out var userId))
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        user.ShowNetPrices = model.ShowNetPrices;
+        await _context.SaveChangesAsync();
+        HttpContext.Session.SetString("ShowNetPrices", user.ShowNetPrices.ToString());
+
+        TempData["ProfileSaved"] = "Ustawienia profilu zostały zapisane.";
+        return RedirectToAction(nameof(Profile));
     }
 
     // WYLOGOWANIE

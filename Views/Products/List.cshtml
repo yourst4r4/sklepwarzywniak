@@ -2,10 +2,16 @@
 
 @{
     ViewData["Title"] = "Produkty";
+    var showNetPrices = ViewBag.ShowNetPrices as bool? == true;
 }
 
 <div class="container py-4">
     <h1>Produkty</h1>
+
+    @if (TempData["VatRateSaved"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
 
     @if (Model.Count == 0)
     {
@@ -22,8 +28,33 @@
                             <h2 class="h4 card-title">@product.Name</h2>
                             <p class="card-text">@product.Description</p>
                             <p class="fw-bold mt-auto">
-                                @product.PriceNet.ToString("0.00") zł netto
+                                @if (showNetPrices)
+                                {
+                                    <span>@product.PriceNet.ToString("0.00") zł netto</span>
+                                }
+                                else
+                                {
+                                    var grossPrice = Math.Round(product.PriceNet * (1m + (product.VatRate?.Rate ?? 0m) / 100m), 2, MidpointRounding.AwayFromZero);
+                                    <span>@grossPrice.ToString("0.00") zł brutto</span>
+                                }
                             </p>
+                            <p class="text-muted small">
+                                @if (product.VatRate?.IsExempt == true)
+                                {
+                                    <span>Zwolnienie z VAT</span>
+                                }
+                                else if (product.VatRate != null)
+                                {
+                                    <span>VAT @product.VatRate.Rate.ToString("0.##")%</span>
+                                }
+                            </p>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="EditVatRate" asp-route-id="@product.Id" class="btn btn-outline-secondary btn-sm mb-2">
+                                    Zmień stawkę VAT
+                                </a>
+                            }
 
                             @if (User.Identity?.IsAuthenticated == true)
                             {

@@ -95,6 +95,7 @@ public class CartController : Controller
 
         var items = await _context.CartItems
             .Include(cartItem => cartItem.Product)
+                .ThenInclude(product => product.VatRate)
             .Where(cartItem => cartItem.Cart.UserId == userId)
             .ToListAsync();
 
