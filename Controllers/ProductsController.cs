@@ -37,6 +37,97 @@ public class ProductsController : Controller
         return View(categories);
     }
 
+    // Proste wyszukiwanie po nazwie, symbolu i opisie
+    // Operatory: AND (oba słowa), OR (jedno z słów), NOT (bez słowa)
+    public async Task<IActionResult> Search(string search)
+    {
+        var products = await _context.Products
+            .Include(product => product.VatRate)
+            .Where(product => product.IsVisible && product.DeletedAt == null)
+            .OrderBy(product => product.Name)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchWords = search
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            var result = new List<Product>();
+
+            foreach (var product in products)
+            {
+                var name = product.Name ?? "";
+                var symbol = product.Symbol ?? "";
+                var description = product.Description ?? "";
+
+                bool finalResult = false;
+                bool groupResult = true;
+
+                for (int i = 0; i < searchWords.Length; i++)
+                {
+                    var word = searchWords[i];
+
+                    if (word.Equals("AND", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (word.Equals("OR", StringComparison.OrdinalIgnoreCase))
+                    {
+                        finalResult = finalResult || groupResult;
+                        groupResult = true;
+                        continue;
+                    }
+
+                    bool excludeWord = word.Equals("NOT", StringComparison.OrdinalIgnoreCase);
+
+                    if (excludeWord)
+                    {
+                        i++;
+
+                        if (i >= searchWords.Length)
+                        {
+                            break;
+                        }
+
+                        word = searchWords[i];
+                    }
+
+                    bool found = name.Contains(word, StringComparison.OrdinalIgnoreCase) ||
+                                 symbol.Contains(word, StringComparison.OrdinalIgnoreCase) ||
+                                 description.Contains(word, StringComparison.OrdinalIgnoreCase);
+
+                    if (excludeWord)
+                    {
+                        groupResult = groupResult && !found;
+                    }
+                    else
+                    {
+                        groupResult = groupResult && found;
+                    }
+                }
+
+                finalResult = finalResult || groupResult;
+
+                if (finalResult)
+                {
+                    result.Add(product);
+                }
+            }
+
+            products = result;
+        }
+
+        ViewBag.CategoryName = string.IsNullOrWhiteSpace(search)
+            ? "Wszystkie produkty"
+            : $"Wyniki wyszukiwania: {search.Trim()}";
+        ViewBag.SearchText = search?.Trim();
+        ViewBag.ShowNetPrices =
+            HttpContext.Session.GetString("ShowNetPrices") == bool.TrueString;
+
+        return View("Category", products);
+    }
+
     // Produkty należące do wybranej kategorii
     public async Task<IActionResult> Category(long id)
     {

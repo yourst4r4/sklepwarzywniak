@@ -1,0 +1,84 @@
+@model Warzywniak.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Finalizacja zamówienia";
+}
+
+<div class="container py-4">
+    <h1>Finalizacja zamówienia</h1>
+
+    <form asp-action="Checkout" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="ShippingAddress" class="form-label"></label>
+            <textarea asp-for="ShippingAddress" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentMethodId" class="form-label"></label>
+            <select asp-for="PaymentMethodId" class="form-select">
+                <option value="">Wybierz płatność</option>
+                @foreach (var method in Model.PaymentMethods)
+                {
+                    <option value="@method.Id">@method.Name</option>
+                }
+            </select>
+            <span asp-validation-for="PaymentMethodId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ShippingMethodId" class="form-label"></label>
+            <select asp-for="ShippingMethodId" class="form-select">
+                <option value="">Wybierz dostawę</option>
+                @foreach (var method in Model.ShippingMethods)
+                {
+                    <option value="@method.Id" data-price="@method.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">@method.Name — @method.Price.ToString("0.00") zł</option>
+                }
+            </select>
+            <span asp-validation-for="ShippingMethodId" class="text-danger"></span>
+        </div>
+
+        <h2 class="h4 mt-4">Produkty w zamówieniu</h2>
+        <ul class="list-group mb-3">
+            @foreach (var item in Model.CartItems)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@item.Product!.Name × @item.Quantity</span>
+                    <span>@((item.Product.PriceNet * item.Quantity).ToString("0.00")) zł netto</span>
+                </li>
+            }
+        </ul>
+
+        <p>Koszt dostawy: <strong id="shipping-price">@Model.ShippingPrice.ToString("0.00") zł</strong></p>
+        <p>Suma produktów netto: <strong>@Model.TotalNet.ToString("0.00") zł</strong></p>
+        <p id="total-gross" data-goods-gross="@((Model.TotalGross - Model.ShippingPrice).ToString(System.Globalization.CultureInfo.InvariantCulture))">
+            Suma brutto z dostawą: <strong>@Model.TotalGross.ToString("0.00") zł</strong>
+        </p>
+        <p class="text-muted small">Schemat bazy nie zawiera stawki VAT dla dostawy, dlatego suma netto obejmuje tylko produkty.</p>
+
+        <button type="submit" class="btn btn-success">Złóż zamówienie</button>
+        <a asp-controller="Cart" asp-action="ShowCart" class="btn btn-outline-secondary">Wróć do koszyka</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const shippingSelect = document.getElementById("ShippingMethodId");
+        const shippingPriceText = document.getElementById("shipping-price");
+        const totalGrossText = document.querySelector("#total-gross strong");
+        const goodsGross = Number(document.getElementById("total-gross").dataset.goodsGross);
+        const priceFormat = new Intl.NumberFormat("pl-PL", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        shippingSelect.addEventListener("change", () => {
+            const shippingPrice = Number(shippingSelect.selectedOptions[0].dataset.price || 0);
+            shippingPriceText.textContent = priceFormat.format(shippingPrice) + " zł";
+            totalGrossText.textContent = priceFormat.format(goodsGross + shippingPrice) + " zł";
+        });
+    </script>
+}

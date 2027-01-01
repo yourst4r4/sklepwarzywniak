@@ -71,6 +71,24 @@
             Odkrywaj smaki z różnych zakątków świata
             i poznawaj wyjątkowe owoce oraz warzywa.
         </p>
+
+        <form asp-controller="Products"
+              asp-action="Search"
+              method="get"
+              class="d-flex gap-2 justify-content-center mt-3">
+            <input type="search"
+                   name="search"
+                   class="form-control"
+                   placeholder="Wpisz nazwę, symbol lub opis"
+                   aria-label="Szukaj produktu"
+                   style="max-width: 420px;" />
+            <button type="submit" class="btn btn-success">
+                Szukaj
+            </button>
+        </form>
+        <small class="text-muted d-block mt-2">
+            Możesz użyć: AND, OR, NOT, np. <code>pomidor AND czerwony</code>
+        </small>
     </div>
 
     <div class="categories-grid">
