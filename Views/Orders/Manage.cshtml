@@ -1,0 +1,74 @@
+@model List<Warzywniak.Models.Order>
+
+@{
+    ViewData["Title"] = "Zarządzanie zamówieniami";
+    var statuses = new[] { "New", "Processing", "Completed", "Cancelled" };
+}
+
+<div class="container py-4">
+    <h1>Zarządzanie zamówieniami</h1>
+
+    @if (TempData["OrderStatusSaved"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    @if (TempData["OrderStatusError"] is string errorMessage)
+    {
+        <div class="alert alert-warning" role="alert">@errorMessage</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p>Brak zamówień.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Numer</th>
+                        <th>Klient (ID)</th>
+                        <th>Data</th>
+                        <th>Suma brutto</th>
+                        <th>Status</th>
+                        <th>Zmiana statusu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.OrderNumber</td>
+                            <td>@order.UserId</td>
+                            <td>@order.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@order.TotalGross.ToString("0.00") zł</td>
+                            <td>@order.Status</td>
+                            <td>
+                                <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <select name="status" class="form-select form-select-sm">
+                                        @foreach (var status in statuses)
+                                        {
+                                            if (status == order.Status)
+                                            {
+                                                <option value="@status" selected>@status</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@status">@status</option>
+                                            }
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success">Zapisz</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

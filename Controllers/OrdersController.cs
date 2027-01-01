@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Warzywniak.Data;
 using Warzywniak.Models;
 using Warzywniak.ViewModels;
@@ -11,6 +12,11 @@ namespace Warzywniak.Controllers;
 [Authorize]
 public class OrdersController : Controller
 {
+    private static readonly string[] OrderStatuses =
+    {
+        "New", "Processing", "Completed", "Cancelled"
+    };
+
     private readonly ApplicationDbContext _context;
 
     public OrdersController(ApplicationDbContext context)
@@ -163,6 +169,127 @@ public class OrdersController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> History()
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Challenge();
+        }
+
+        var orders = await _context.Orders
+            .Include(order => order.Items)
+            .Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.CreatedAt)
+            .ToListAsync();
+
+        return View(orders);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(long orderId)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Challenge();
+        }
+
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(item => item.Id == orderId && item.UserId == userId);
+
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        if (order.Status != "New")
+        {
+            TempData["OrderCancellationError"] =
+                "Można anulować tylko zamówienie ze statusem „nowe”. W razie potrzeby skontaktuj się ze sklepem.";
+            return RedirectToAction(nameof(History));
+        }
+
+        _context.OrderStatusHistories.Add(new OrderStatusHistory
+        {
+            OrderId = order.Id,
+            OldStatus = order.Status,
+            NewStatus = "Cancelled",
+            ChangedAt = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified),
+            ChangedBy = userId
+        });
+
+        order.Status = "Cancelled";
+        await _context.SaveChangesAsync();
+
+        TempData["OrderCancelled"] = "Zamówienie zostało anulowane.";
+        return RedirectToAction(nameof(History));
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet]
+    public async Task<IActionResult> Manage()
+    {
+        var orders = await _context.Orders
+            .OrderByDescending(order => order.CreatedAt)
+            .ToListAsync();
+
+        return View(orders);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(long orderId, string status)
+    {
+        if (!OrderStatuses.Contains(status))
+        {
+            return BadRequest("Nieprawidłowy status zamówienia.");
+        }
+
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(item => item.Id == orderId);
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        if (order.Status != status)
+        {
+            if (!TryGetUserId(out var adminId))
+            {
+                return Challenge();
+            }
+
+            _context.OrderStatusHistories.Add(new OrderStatusHistory
+            {
+                OrderId = order.Id,
+                OldStatus = order.Status,
+                NewStatus = status,
+                ChangedAt = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified),
+                ChangedBy = adminId
+            });
+
+            order.Status = status;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception)
+                when (exception.GetBaseException() is PostgresException postgresException &&
+                      IsInventoryShortage(postgresException))
+            {
+                TempData["OrderStatusError"] =
+                    "Nie można zrealizować zamówienia — brakuje produktu w magazynie. Zamówienie zachowało poprzedni status.";
+                return RedirectToAction(nameof(Manage));
+            }
+        }
+
+        TempData["OrderStatusSaved"] = "Status zamówienia został zapisany.";
+        return RedirectToAction(nameof(Manage));
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Confirmation(long id)
     {
         if (!TryGetUserId(out var userId))
@@ -238,6 +365,13 @@ public class OrdersController : Controller
                 .ThenInclude(product => product!.VatRate)
             .Where(item => item.Cart.UserId == userId)
             .ToListAsync();
+    }
+
+    private static bool IsInventoryShortage(PostgresException exception)
+    {
+        return exception.SqlState == "P0001" &&
+               (exception.MessageText.Contains("ilosci produktu", StringComparison.OrdinalIgnoreCase) ||
+                exception.MessageText.Contains("ilości produktu", StringComparison.OrdinalIgnoreCase));
     }
 
     private bool TryGetUserId(out long userId)

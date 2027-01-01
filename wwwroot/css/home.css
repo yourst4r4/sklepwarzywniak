@@ -110,6 +110,28 @@
     margin: 0;
 }
 
+.top-product-card {
+    color: inherit;
+    text-decoration: none;
+    padding-bottom: 12px;
+}
+
+.top-product-card:hover {
+    color: inherit;
+}
+
+.top-product-card small {
+    display: block;
+    color: var(--color-dark-green);
+}
+
+.top-product-no-image {
+    height: 155px;
+    display: grid;
+    place-items: center;
+    color: var(--color-dark-green);
+}
+
 /*strzalki przewijania */
 .slider-button {
     flex-shrink: 0;

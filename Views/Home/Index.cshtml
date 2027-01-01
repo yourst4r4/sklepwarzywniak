@@ -1,7 +1,9 @@
 ﻿@model List<Warzywniak.Models.Product>
+@using Warzywniak.ViewModels
 
 @{
     ViewData["Title"] = "Warzywniak";
+    var bestSellingProducts = ViewBag.BestSellingProducts as List<BestSellingProductViewModel>;
 }
 
 @section Styles {
@@ -14,6 +16,40 @@
         <h1>.✦ ݁˖ Witaj w Warzywniaku! .✦ ݁˖</h1>
         <p>°❀⋆.ೃ࿔*:･ Odkrywaj smaki z różnych zakątków świata °❀⋆.ೃ࿔*:･</p>
     </div>
+
+    @if (bestSellingProducts?.Count > 0)
+    {
+        <section class="product-section">
+            <div class="section-heading">
+                <h2>Top 10 najczęściej kupowanych</h2>
+            </div>
+
+            <div class="slider-wrapper">
+                <button class="slider-button prev" aria-label="Poprzednie bestsellery">‹</button>
+                <div class="product-slider">
+                    @foreach (var product in bestSellingProducts)
+                    {
+                        <a class="product-card top-product-card"
+                           asp-controller="Products"
+                           asp-action="Details"
+                           asp-route-id="@product.ProductId">
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@Url.Content(product.ImageUrl)" alt="@product.ProductName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="top-product-no-image">Brak zdjęcia</div>
+                            }
+                            <h3>@product.ProductName</h3>
+                            <small>Kupiono: @product.QuantitySold</small>
+                        </a>
+                    }
+                </div>
+                <button class="slider-button next" aria-label="Następne bestsellery">›</button>
+            </div>
+        </section>
+    }
 
     @* POLSKIE OWOCE I WARZYWA *@
     <section class="product-section">

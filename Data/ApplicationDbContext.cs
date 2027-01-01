@@ -18,6 +18,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<CartItem> CartItems { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<OrderStatusHistory> OrderStatusHistories { get; set; }
     public DbSet<Currency> Currencies { get; set; }
     public DbSet<PaymentMethod> PaymentMethods { get; set; }
     public DbSet<ShippingMethod> ShippingMethods { get; set; }
@@ -73,5 +74,17 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(item => item.ProductId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<OrderStatusHistory>()
+            .HasOne<Order>()
+            .WithMany()
+            .HasForeignKey(history => history.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<OrderStatusHistory>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(history => history.ChangedBy)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Warzywniak.Data;
 using Warzywniak.Models;
+using Warzywniak.ViewModels;
 
 namespace Warzywniak.Controllers
 {
@@ -27,6 +28,26 @@ namespace Warzywniak.Controllers
                 .Where(product => product.IsVisible && product.DeletedAt == null)
                 .ToListAsync();
 
+            var bestSellingProducts = await (
+                from item in _context.OrderItems
+                join order in _context.Orders on item.OrderId equals order.Id
+                join product in _context.Products on item.ProductId equals (long?)product.Id
+                where order.Status != "Cancelled" &&
+                      product.IsVisible &&
+                      product.DeletedAt == null
+                group item by new { product.Id, product.Name, product.ImageUrl } into sales
+                orderby sales.Sum(item => item.Quantity) descending
+                select new BestSellingProductViewModel
+                {
+                    ProductId = sales.Key.Id,
+                    ProductName = sales.Key.Name,
+                    ImageUrl = sales.Key.ImageUrl,
+                    QuantitySold = sales.Sum(item => item.Quantity)
+                })
+                .Take(10)
+                .ToListAsync();
+
+            ViewBag.BestSellingProducts = bestSellingProducts;
             return View(products);
         }
 

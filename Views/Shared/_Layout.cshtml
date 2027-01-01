@@ -242,6 +242,27 @@
 
                                 <li>
                                     <a class="dropdown-item py-2"
+                                       asp-controller="Orders"
+                                       asp-action="History">
+                                        <i class="bi bi-receipt me-2"></i>
+                                        Moje zamówienia
+                                    </a>
+                                </li>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2"
+                                           asp-controller="Orders"
+                                           asp-action="Manage">
+                                            <i class="bi bi-clipboard-check me-2"></i>
+                                            Zarządzaj zamówieniami
+                                        </a>
+                                    </li>
+                                }
+
+                                <li>
+                                    <a class="dropdown-item py-2"
                                        asp-controller="Account"
                                        asp-action="Profile">
                                         <i class="bi bi-gear me-2"></i>
