@@ -24,7 +24,7 @@ public class AccountController : Controller
         _context = context;
         _passwordHasher = passwordHasher;
     }
-
+  
     // REJESTRACJA
 
     [HttpGet]

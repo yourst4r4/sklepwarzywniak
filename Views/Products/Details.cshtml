@@ -5,11 +5,17 @@
     var showNetPrices = Context.Session.GetString("ShowNetPrices") == bool.TrueString;
     var vatRate = Model.VatRate?.Rate ?? 0m;
     var grossPrice = Math.Round(Model.PriceNet * (1m + vatRate / 100m), 2, MidpointRounding.AwayFromZero);
+    var returnUrl = Context.Request.Query["returnUrl"].ToString();
+
+    if (string.IsNullOrWhiteSpace(returnUrl) || !Url.IsLocalUrl(returnUrl))
+    {
+        returnUrl = Url.Action("List", "Products") ?? "/";
+    }
 }
 
 <div class="container py-4">
-    <a asp-controller="Products" asp-action="List" class="btn btn-outline-secondary mb-4">
-        ← Wróć do produktów
+    <a href="@returnUrl" class="btn btn-outline-secondary mb-4">
+        ← Wróć
     </a>
 
     <div class="row g-4">

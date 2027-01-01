@@ -1,0 +1,149 @@
+﻿
+.category-page {
+    padding: 45px 5%;
+}
+
+.category-intro {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.category-intro h1 {
+    font-family: 'Parisienne', cursive;
+    font-size: 58px;
+    color: #0A3323;
+    margin: 20px 0 10px;
+}
+
+.category-intro p {
+    font-family: 'Libre Baskerville', serif;
+    color: #0A3323;
+    font-size: 15px;
+}
+
+.back-to-categories {
+    display: inline-block;
+    font-family: 'Libre Baskerville', serif;
+    color: #839958;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-to-categories:hover {
+    color: #0A3323;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.product-card {
+    background: #F7F4D5;
+    border: 1px solid rgba(131, 153, 88, 0.35);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(10, 51, 35, 0.13);
+}
+
+.product-card-image {
+    height: 230px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.product-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-product-image {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #839958;
+    font-family: 'Libre Baskerville', serif;
+}
+
+.product-card-content {
+    padding: 22px;
+    color: #0A3323;
+    font-family: 'Libre Baskerville', serif;
+}
+
+.product-card-content h2 {
+    font-family: 'Parisienne', cursive;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.product-card-content p {
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 45px;
+}
+
+.product-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.product-price {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.product-details-link {
+    color: #839958;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.product-details-link:hover {
+    color: #0A3323;
+    text-decoration: underline;
+}
+
+.empty-category {
+    text-align: center;
+    padding: 60px 20px;
+    color: #0A3323;
+    font-family: 'Libre Baskerville', serif;
+}
+
+.empty-category h2 {
+    font-family: 'Parisienne', cursive;
+    font-size: 36px;
+}
+
+@media (max-width: 1000px) {
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-intro h1 {
+        font-size: 43px;
+    }
+
+    .product-card-image {
+        height: 210px;
+    }
+}

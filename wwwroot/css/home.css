@@ -40,7 +40,7 @@
     margin: 0;
 }
 
-/*strzalka do calej kategorii */
+/* strzałka do całej kategorii */
 .category-arrow {
     color: var(--color-dark-green);
     font-family: 'Libre Baskerville', serif;
@@ -48,11 +48,14 @@
     cursor: pointer;
     padding: 0 8px;
     transition: transform 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
 }
 
 .category-arrow:hover {
     transform: translateX(5px);
     color: var(--color-olive);
+    text-decoration: none;
 }
 
 /*slider */
@@ -292,3 +295,41 @@
 .add-to-cart:hover {
     background-color: var(--color-dark-green);
 }
+
+/* Mały slider zdjęć na kartach produktów */
+.product-image-box {
+    position: relative;
+}
+
+.product-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 0 12px 10px;
+}
+
+.product-name-row h3 {
+    margin: 0;
+    text-align: center;
+}
+
+.photo-slider-button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #839958;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 23px;
+    line-height: 1;
+    padding: 2px;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.photo-slider-button:hover {
+    color: #0A3323;
+    transform: scale(1.2);
+}
+

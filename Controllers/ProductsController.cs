@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,24 +26,52 @@ public class ProductsController : Controller
         _context = context;
     }
 
+    // Strona główna kategorii produktów
     public async Task<IActionResult> List()
     {
-        var products = await _context.Products
-            .Include(product => product.VatRate)
-            .Where(product => product.IsVisible && product.DeletedAt == null)
-            .OrderBy(product => product.Name)
+        var categories = await _context.Categories
+            .Where(category => category.IsVisible)
+            .OrderBy(category => category.Name)
             .ToListAsync();
 
-        ViewBag.ShowNetPrices = HttpContext.Session.GetString("ShowNetPrices") == bool.TrueString;
+        return View(categories);
+    }
+
+    // Produkty należące do wybranej kategorii
+    public async Task<IActionResult> Category(long id)
+    {
+        var category = await _context.Categories
+            .Include(category => category.Products)
+                .ThenInclude(product => product.VatRate)
+            .FirstOrDefaultAsync(category =>
+                category.Id == id && category.IsVisible);
+
+        if (category == null)
+        {
+            return NotFound();
+        }
+
+        var products = category.Products
+            .Where(product => product.IsVisible && product.DeletedAt == null)
+            .OrderBy(product => product.Name)
+            .ToList();
+
+        ViewBag.CategoryName = category.Name;
+        ViewBag.ShowNetPrices =
+            HttpContext.Session.GetString("ShowNetPrices") == bool.TrueString;
+
         return View(products);
     }
 
+    // Edycja VAT - tylko administrator
     [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> EditVatRate(long id)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(product => product.Id == id && product.DeletedAt == null);
+            .FirstOrDefaultAsync(product =>
+                product.Id == id && product.DeletedAt == null);
+
         if (product == null)
         {
             return NotFound();
@@ -65,17 +94,23 @@ public class ProductsController : Controller
     public async Task<IActionResult> EditVatRate(ProductVatRateViewModel model)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(product => product.Id == model.ProductId && product.DeletedAt == null);
+            .FirstOrDefaultAsync(product =>
+                product.Id == model.ProductId && product.DeletedAt == null);
+
         if (product == null)
         {
             return NotFound();
         }
 
         var selectedRate = await _context.VatRates.FindAsync(model.VatRateId);
+
         if (selectedRate == null || !LegalVatRates.Any(legalRate =>
-                legalRate.Rate == selectedRate.Rate && legalRate.IsExempt == selectedRate.IsExempt))
+                legalRate.Rate == selectedRate.Rate &&
+                legalRate.IsExempt == selectedRate.IsExempt))
         {
-            ModelState.AddModelError(nameof(model.VatRateId), "Wybierz stawkę z listy obowiązujących stawek VAT.");
+            ModelState.AddModelError(
+                nameof(model.VatRateId),
+                "Wybierz stawkę z listy obowiązujących stawek VAT.");
         }
 
         if (!ModelState.IsValid)
@@ -83,22 +118,29 @@ public class ProductsController : Controller
             model.ProductId = product.Id;
             model.ProductName = product.Name;
             model.VatRates = await GetLegalVatRatesAsync();
+
             return View(model);
         }
 
         product.VatRateId = selectedRate!.Id;
+
         await _context.SaveChangesAsync();
-        TempData["VatRateSaved"] = "Stawka VAT produktu została zapisana.";
+
+        TempData["VatRateSaved"] =
+            "Stawka VAT produktu została zapisana.";
+
         return RedirectToAction(nameof(List));
     }
 
     private async Task<List<VatRate>> GetLegalVatRatesAsync()
     {
         var rates = await _context.VatRates.ToListAsync();
+
         foreach (var legalRate in LegalVatRates)
         {
             var existingRate = rates.FirstOrDefault(rate =>
-                rate.Rate == legalRate.Rate && rate.IsExempt == legalRate.IsExempt);
+                rate.Rate == legalRate.Rate &&
+                rate.IsExempt == legalRate.IsExempt);
 
             if (existingRate == null)
             {
@@ -108,6 +150,7 @@ public class ProductsController : Controller
                     IsExempt = legalRate.IsExempt,
                     Name = legalRate.Name
                 };
+
                 _context.VatRates.Add(existingRate);
                 rates.Add(existingRate);
             }
@@ -118,14 +161,17 @@ public class ProductsController : Controller
         }
 
         await _context.SaveChangesAsync();
+
         return rates
             .Where(rate => LegalVatRates.Any(legalRate =>
-                legalRate.Rate == rate.Rate && legalRate.IsExempt == rate.IsExempt))
+                legalRate.Rate == rate.Rate &&
+                legalRate.IsExempt == rate.IsExempt))
             .OrderBy(rate => rate.IsExempt)
             .ThenByDescending(rate => rate.Rate)
             .ToList();
     }
 
+    // Szczegóły produktu
     public async Task<IActionResult> Details(long id)
     {
         var product = await _context.Products

@@ -1,0 +1,95 @@
+﻿
+@model List<Warzywniak.Models.Product>
+
+@{
+    ViewData["Title"] = ViewBag.CategoryName ?? "Produkty";
+
+    bool showNetPrices = ViewBag.ShowNetPrices is bool value && value;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/category.css" asp-append-version="true" />
+}
+
+<div class="category-page">
+
+    <div class="category-intro">
+        <a asp-controller="Products"
+           asp-action="List"
+           class="back-to-categories">
+            ← Wszystkie kategorie
+        </a>
+
+        <h1>@ViewBag.CategoryName</h1>
+
+        <p>Odkrywaj wyjątkowe smaki i wybieraj swoje ulubione produkty.</p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-category">
+            <h2>Jeszcze nie mamy tutaj produktów</h2>
+            <p>Wkrótce pojawią się tutaj pyszne owoce i warzywa.</p>
+        </div>
+    }
+    else
+    {
+        <div class="products-grid">
+
+            @foreach (var product in Model)
+            {
+                var vatRate = product.VatRate?.Rate ?? 0m;
+                var grossPrice = product.PriceNet * (1 + vatRate / 100m);
+                var displayedPrice = showNetPrices ? product.PriceNet : grossPrice;
+
+                <article class="product-card">
+
+                    <div class="product-card-image">
+                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        {
+                            <img src="@Url.Content(product.ImageUrl)"
+                                 alt="@product.Name"
+                                 loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="no-product-image">
+                                <span>Brak zdjęcia</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="product-card-content">
+
+                        <h2>@product.Name</h2>
+
+                        @if (!string.IsNullOrWhiteSpace(product.Description))
+                        {
+                            <p>@product.Description</p>
+                        }
+
+                        <div class="product-card-bottom">
+
+                            <span class="product-price">
+                                @displayedPrice.ToString("0.00") zł
+                            </span>
+
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.Id"
+                               asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)"
+                               class="product-details-link">
+                                Poznaj produkt →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+</div>

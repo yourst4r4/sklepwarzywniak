@@ -1,5 +1,4 @@
-﻿
-@model List<Warzywniak.Models.Product>
+﻿@model List<Warzywniak.Models.Product>
 
 @{
     ViewData["Title"] = "Warzywniak";
@@ -16,239 +15,411 @@
         <p>°❀⋆.ೃ࿔*:･ Odkrywaj smaki z różnych zakątków świata °❀⋆.ೃ࿔*:･</p>
     </div>
 
-    @*polskie produkty *@
+    @* POLSKIE OWOCE I WARZYWA *@
     <section class="product-section">
         <div class="section-heading">
             <h2>-`♡´- Polskie owoce i warzywa -`♡´-</h2>
-             <span class="category-arrow" title="Cała kategoria – wkrótce">→</span>
-    </div>
-
-    <div class="slider-wrapper">
-        <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
-
-        <div class="product-slider">
-
-            <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Pomidor")?.Id)">
-                <div class="product-image-box">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Pomidor")?.ImageUrl)" alt="Pomidor" class="product-image">
-                    <img src="~/images/pomidor_162399647.jpg" alt="Pomidor – drugie zdjęcie" class="product-image second-image">
-                    <div class="product-description">
-                        <p>Soczysty, czerwony pomidor - idealny do sałatek i domowych przetworów.</p>
-                        <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
-                    </div>
-                </div>
-                <h3>Pomidor</h3>
-            </div>
-
-            <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Kapusta")?.Id)">
-                <div class="product-image-box">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Kapusta")?.ImageUrl)" alt="Kapusta" class="product-image">
-                    <img src="~/images/kapusta-biala-600x600.jpg" alt="Kapusta – drugie zdjęcie" class="product-image second-image">
-                    <div class="product-description">
-                        <p>Świeża kapusta, doskonała do surówek, zup i tradycyjnych potraw.</p>
-                        <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
-                    </div>
-                </div>
-                <h3>Kapusta</h3>
-            </div>
-
-            <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Truskawka")?.Id)">
-                <div class="product-image-box">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Truskawka")?.ImageUrl)" alt="Truskawka" class="product-image">
-                    <img src="~/images/images.jpg" alt="Truskawka – drugie zdjęcie" class="product-image second-image">
-                    <div class="product-description">
-                        <p>Słodkie, aromatyczne truskawki - smak polskiego lata.</p>
-                        <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
-                    </div>
-                </div>
-                <h3>Truskawka</h3>
-            </div>
-
-            <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Marchew")?.Id)">
-                <div class="product-image-box">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Marchew")?.ImageUrl)" alt="Marchew" class="product-image">
-                    <img src="~/images/mloda-marchewka.jpg" alt="Marchew – drugie zdjęcie" class="product-image second-image">
-                    <div class="product-description">
-                        <p>Chrupiąca marchew pełna naturalnej słodyczy.</p>
-                        <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
-                    </div>
-                </div>
-                <h3>Marchew</h3>
-            </div>
-
-            <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.Id)">
-                <div class="product-image-box">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.ImageUrl)" alt="Jabłko" class="product-image">
-                    <img src="~/images/jabluszko.jpg" alt="Jabłko – drugie zdjęcie" class="product-image second-image">
-                    <div class="product-description">
-                        <p>Klasyczne polskie jabłko - chrupiące, soczyste i pełne smaku.</p>
-                        <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
-                    </div>
-                </div>
-                <h3>Jabłko</h3>
-            </div>
-
+            <a asp-controller="Products"
+   			asp-action="Category"
+   			asp-route-id="@(Model?.FirstOrDefault(p => p.Name == "Pomidor")?.CategoryId)"
+  			 class="category-arrow"
+  			 title="Zobacz całą kategorię">→</a>
         </div>
 
-        <button class="slider-button next" aria-label="Następne produkty">›</button>
-    </div>
-</section>
+        <div class="slider-wrapper">
+            <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
 
-    @*afrykanskie produkty *@
+            <div class="product-slider">
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Pomidor")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/94c1368ea9c50327819dc40aa35e7aed-pomidor-bekas.jpg" alt="Świeży czerwony pomidor" class="product-image">
+                        <img src="~/images/pomidor_162399647.jpg" alt="Pomidor – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Soczysty, czerwony pomidor – idealny do sałatek i domowych przetworów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Pomidor</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Kapusta")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/538a8e3623f6638b98ac9c3257bf2be1_zieleniak-kapusta-biala.jpg" alt="Główka białej kapusty" class="product-image">
+                        <img src="~/images/kapusta-biala-600x600.jpg" alt="Biała kapusta – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Świeża kapusta, doskonała do surówek, zup i tradycyjnych potraw.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Kapusta</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Truskawka")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/535.jpg" alt="Dojrzałe czerwone truskawki" class="product-image">
+                        <img src="~/images/images.jpg" alt="Truskawki – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Słodkie, aromatyczne truskawki – smak polskiego lata.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Truskawka</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Marchew")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/marchewka.jpg" alt="Świeża marchew" class="product-image">
+                        <img src="~/images/mloda-marchewka.jpg" alt="Młoda marchew – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Chrupiąca marchew pełna naturalnej słodyczy.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Marchew</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Jabłko")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/jabko.jpg" alt="Świeże jabłko" class="product-image">
+                        <img src="~/images/jabluszko.jpg" alt="Jabłko – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Klasyczne polskie jabłko – chrupiące, soczyste i pełne smaku.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Jabłko</h3>
+                </div>
+
+            </div>
+
+            <button class="slider-button next" aria-label="Następne produkty">›</button>
+        </div>
+    </section>
+
+    @* AFRYKAŃSKIE OWOCE I WARZYWA *@
     <section class="product-section">
         <div class="section-heading">
             <h2>𖦹 ݁ ˖ Afrykańskie owoce i warzywa 𖦹 ݁ ˖</h2>
-            <span class="category-arrow" title="Cała kategoria – wkrótce">→</span>
+            <a asp-controller="Products"
+   			asp-action="Category"
+   			asp-route-id="@(Model?.FirstOrDefault(p => p.Name == "Mango")?.CategoryId)"
+   			class="category-arrow"
+   			title="Zobacz całą kategorię">→</a>
         </div>
 
         <div class="slider-wrapper">
             <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
 
             <div class="product-slider">
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Mango")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Mango")?.ImageUrl)" alt="Mango">
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Mango")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/mango.jpg" alt="Dojrzałe mango" class="product-image">
+                        <img src="~/images/mango2.jpg" alt="Mango – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Soczysty, słodki owoc o egzotycznym aromacie – doskonały na świeżo i do koktajli.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
                     <h3>Mango</h3>
                 </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Papaja")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Papaja")?.ImageUrl)" alt="Papaja">
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Papaja")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/papaja.jpg" alt="Dojrzała papaja" class="product-image">
+                        <img src="~/images/papaja2.jpg" alt="Papaja – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Delikatna, słodka papaja o miękkim miąższu – idealna do deserów i owocowych sałatek.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
                     <h3>Papaja</h3>
                 </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Awokado")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Awokado")?.ImageUrl)" alt="Awokado">
-                    <h3>Awokado</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Ananas")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Ananas")?.ImageUrl)" alt="Ananas">
-                    <h3>Ananas</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Pomarańcza")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Pomarańcza")?.ImageUrl)" alt="Pomarańcze">
-                    <h3>Pomarańcza</h3>
-                </div>
-                <h3>Plantan</h3>
-            </div>
 
-        </div>
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Synsepal słodki")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/synsepal_slodki1.jpg" alt="Owoce synsepalu słodkiego" class="product-image">
+                        <img src="~/images/synsepalslodki2.jpg" alt="Synsepal słodki – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Niezwykły owoc, który sprawia, że kwaśne smaki przez chwilę wydają się słodkie.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Synsepal słodki</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Batat")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/batat.jpg" alt="Świeży batat, czyli słodki ziemniak" class="product-image">
+                        <img src="~/images/batat2.jpg" alt="Batat – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Słodki ziemniak o delikatnym miąższu – doskonały pieczony, gotowany lub jako purée.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Batat</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Plantan")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/plantan1.jpg" alt="Plantan – banan warzywny" class="product-image">
+                        <img src="~/images/plantan2.jpg" alt="Plantan – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Mączysty krewniak banana – świetny do smażenia, pieczenia i gotowania.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Plantan</h3>
+                </div>
+
+            </div>
 
             <button class="slider-button next" aria-label="Następne produkty">›</button>
         </div>
     </section>
 
-    @*koreanskie produkty *@
+    @* KOREAŃSKIE OWOCE I WARZYWA *@
     <section class="product-section">
         <div class="section-heading">
             <h2>𐙚⋆°. Koreańskie owoce i warzywa 𐙚⋆°.</h2>
-            <span class="category-arrow" title="Cała kategoria – wkrótce">→</span>
-        </div>
+            <a asp-controller="Products"
+               asp-action="Category"
+               asp-route-id="@(Model?.FirstOrDefault(p => p.Name == "Bae")?.CategoryId)"
+               class="category-arrow"
+               title="Zobacz całą kategorię">→</a>  
+      </div>
 
         <div class="slider-wrapper">
             <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
 
             <div class="product-slider">
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Rzodkiew")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Rzodkiew")?.ImageUrl)" alt="Rzodkiew">
-                    <h3>Rzodkiew mu</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Kapusta pekińska")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Kapusta pekińska")?.ImageUrl)" alt="Kapusta pekińska">
-                    <h3>Kapusta pekińska</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Gruszka nashi")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Gruszka nashi")?.ImageUrl)" alt="Gruszka">
-                    <h3>Gruszka nashi</h3>
-                </div>
-                <div class="product-card" data-list-url="/Products/List">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Warzywa")?.ImageUrl)" alt="Warzywa">
-                    <h3>Warzywa</h3>
-                </div>
-                <div class="product-card" data-list-url="/Products/List">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Owoce")?.ImageUrl)" alt="Owoce">
-                    <h3>Owoce</h3>
-                </div>
-                <h3>Pęd bambusa</h3>
-            </div>
 
-        </div>
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Bae")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/bae.jpg" alt="Gruszka koreańska bae" class="product-image">
+                        <img src="~/images/bae1.jpg" alt="Gruszka koreańska bae – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Chrupiąca, niezwykle soczysta gruszka o delikatnej słodyczy – idealna jako świeża przekąska.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Bae</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Gam")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/gam2.jpg" alt="Dojrzała persymona gam" class="product-image">
+                        <img src="~/images/gam1.jpg" alt="Persymona gam – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Słodki, delikatny owoc o miodowym aromacie – doskonały na świeżo i do deserów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Gam</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Hallabong")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/hallabong.jpg" alt="Koreański cytrus hallabong" class="product-image">
+                        <img src="~/images/hallabong2.jpg" alt="Hallabong – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Słodki, soczysty cytrus o wyjątkowym aromacie – koreański przysmak przypominający mandarynkę.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Hallabong</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Grzyb shiitake")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/grzybyshiitake.jpg" alt="Świeże grzyby shiitake" class="product-image">
+                        <img src="~/images/grzybyshiitake2.jpg" alt="Grzyby shiitake – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Aromatyczny grzyb o intensywnym, lekko orzechowym smaku – idealny do zup i dań orientalnych.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Grzyb shiitake</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Pęd bambusa")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/bambus.jpg" alt="Jadalne pędy bambusa" class="product-image">
+                        <img src="~/images/bambus2.jpg" alt="Pędy bambusa – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Chrupiące, delikatne pędy o subtelnym smaku – świetne do dań azjatyckich i stir-fry.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Pęd bambusa</h3>
+                </div>
+
+            </div>
 
             <button class="slider-button next" aria-label="Następne produkty">›</button>
         </div>
     </section>
 
-    @* srodziemnomorskie produkty *@
+    @* ŚRÓDZIEMNOMORSKIE OWOCE I WARZYWA *@
     <section class="product-section">
         <div class="section-heading">
             <h2>°‧ 𓆝 𓆟 𓆞 ·｡ Śródziemnomorskie owoce i warzywa °‧ 𓆝 𓆟 𓆞 ·｡</h2>
-            <span class="category-arrow" title="Cała kategoria – wkrótce">→</span>
-        </div>
+            <a asp-controller="Products"
+               asp-action="Category"
+               asp-route-id="@(Model?.FirstOrDefault(p => p.Name == "Figa")?.CategoryId)"
+               class="category-arrow"
+               title="Zobacz całą kategorię">→</a>    
+    </div>
 
         <div class="slider-wrapper">
             <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
 
             <div class="product-slider">
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Cytryna")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Cytryna")?.ImageUrl)" alt="Cytryny">
-                    <h3>Cytryna</h3>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Figa")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/figa.jpg" alt="Dojrzała figa" class="product-image">
+                        <img src="~/images/figa2.jpg" alt="Figa – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Miękki, słodki owoc o delikatnym miodowym aromacie – doskonały na świeżo i do deserów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Figa</h3>
                 </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Winogrona")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Winogrona")?.ImageUrl)" alt="Winogrona">
-                    <h3>Winogrona</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Figi")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Figi")?.ImageUrl)" alt="Figi">
-    				<h3>Figi</h3>
-				</div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Oliwki")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Figi")?.ImageUrl)" alt="Figi">
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Oliwki")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/oliwki.jpg" alt="Świeże oliwki" class="product-image">
+                        <img src="~/images/oliwki2.jpg" alt="Oliwki – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Mały owoc o charakterystycznym, wyrazistym smaku – niezastąpiony w kuchni śródziemnomorskiej.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
                     <h3>Oliwki</h3>
                 </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.ImageUrl)" alt="Jabłka">
-                    <h3>Jabłko</h3>
-                </div>
-                <h3>Karczoch</h3>
-            </div>
 
-        </div>
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Granat")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/granat1.jpg" alt="Dojrzały granat" class="product-image">
+                        <img src="~/images/granat2.jpg" alt="Granat – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Soczyste, rubinowe pestki o słodko-kwaśnym smaku – idealne do sałatek i deserów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Granat</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Owoc opuncji figowej")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/opuncja.jpg" alt="Owoc opuncji figowej" class="product-image">
+                        <img src="~/images/opuncja2.jpg" alt="Opuncja figowa – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Egzotyczny owoc kaktusa o słodkim, orzeźwiającym miąższu – doskonały na letnią przekąskę.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Owoc opuncji figowej</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Karczoch")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/karczoch.jpg" alt="Świeży karczoch" class="product-image">
+                        <img src="~/images/karczoch2.jpg" alt="Karczoch – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Delikatne warzywo o lekko orzechowym smaku – świetne pieczone, gotowane i marynowane.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Karczoch</h3>
+                </div>
+
+            </div>
 
             <button class="slider-button next" aria-label="Następne produkty">›</button>
         </div>
     </section>
 
-    @* amerykańskie produkty *@
+    @* AMERYKAŃSKIE OWOCE I WARZYWA *@
     <section class="product-section">
         <div class="section-heading">
             <h2>౨ৎ⋆˚｡⋆ Amerykańskie owoce i warzywa ౨ৎ⋆˚｡⋆</h2>
-            <span class="category-arrow" title="Cała kategoria – wkrótce">→</span>
-        </div>
+            <a asp-controller="Products"
+               asp-action="Category"
+               asp-route-id="@(Model?.FirstOrDefault(p => p.Name == "Borówka amerykańska")?.CategoryId)"
+               class="category-arrow"
+               title="Zobacz całą kategorię">→</a>     
+   </div>
 
         <div class="slider-wrapper">
             <button class="slider-button prev" aria-label="Poprzednie produkty">‹</button>
 
             <div class="product-slider">
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Jagody")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Jagody")?.ImageUrl)" alt="Borówki">
-                    <h3>Jagody</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Ananas")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Ananas")?.ImageUrl)" alt="Ananas">
-                    <h3>Ananas</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Pomarańcza")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Pomarańcza")?.ImageUrl)" alt="Pomarańcze">
-                    <h3>Pomarańcza</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Jabłko")?.ImageUrl)" alt="Jabłka">
-                    <h3>Jabłko</h3>
-                </div>
-                <div class="product-card" data-product-id="@(Model.FirstOrDefault(product => product.Name == "Awokado")?.Id)">
-                    <img src="@(Model.FirstOrDefault(product => product.Name == "Awokado")?.ImageUrl)" alt="Awokado">
-                    <h3>Awokado</h3>
-                </div>
-                <h3>Fasola</h3>
-            </div>
 
-        </div>
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Borówka amerykańska")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/borowka.jpg" alt="Świeże borówki amerykańskie" class="product-image">
+                        <img src="~/images/borowka2.jpg" alt="Borówka amerykańska – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Drobne, soczyste owoce o delikatnie słodkim smaku – idealne do deserów, koktajli i owsianki.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Borówka amerykańska</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Żurawina")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/zurawina.jpg" alt="Świeża czerwona żurawina" class="product-image">
+                        <img src="~/images/zurawina2.jpg" alt="Żurawina – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Małe, czerwone owoce o wyrazistym, kwaśnym smaku – doskonałe do sosów i domowych przetworów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Żurawina</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Guanabana")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/guanabana2.jpg" alt="Dojrzała guanabana, czyli graviola" class="product-image">
+                        <img src="~/images/guanabana.jpg" alt="Guanabana – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Egzotyczny owoc o kremowym, soczystym miąższu i słodko-kwaśnym smaku – idealny do koktajli i deserów.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Guanabana</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Dynia")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/dynia.jpg" alt="Dojrzała dynia" class="product-image">
+                        <img src="~/images/dynia2.jpg" alt="Dynia – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Delikatnie słodkie warzywo o miękkim miąższu – świetne do zup, pieczenia i jesiennych potraw.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Dynia</h3>
+                </div>
+
+                <div class="product-card" data-product-id="@Model?.FirstOrDefault(p => p.Name == "Fasola")?.Id">
+                    <div class="product-image-box">
+                        <img src="~/images/fasola.jpg" alt="Ziarna fasoli" class="product-image">
+                        <img src="~/images/fasola2.jpg" alt="Fasola – drugie zdjęcie" class="product-image second-image">
+                        <div class="product-description">
+                            <p>Pożywne nasiona o delikatnym smaku – doskonałe do zup, sałatek i sycących dań.</p>
+                            <button class="image-switch" aria-label="Zmień zdjęcie">→</button>
+                        </div>
+                    </div>
+                    <h3>Fasola</h3>
+                </div>
+
+            </div>
 
             <button class="slider-button next" aria-label="Następne produkty">›</button>
         </div>
@@ -258,50 +429,107 @@
 
 @section Scripts {
     <script>
+
+        // Przejście do szczegółów produktu tylko po kliknięciu strzałki.
         document.querySelectorAll(".product-card").forEach(card => {
             const productId = card.dataset.productId;
-            const url = productId
-                ? `/Products/Details/${productId}`
-                : card.dataset.listUrl;
+            const arrow = card.querySelector(".image-switch");
 
-            if (!url) {
+            if (!productId || !arrow) {
                 return;
             }
 
-            const clickableElements = [
-                card.querySelector("h3"),
-                card.querySelector(".product-image:not(.second-image)")
-            ];
+            const returnUrl = window.location.pathname + window.location.search;
 
-            clickableElements.forEach(element => {
-                if (element) {
-                    element.style.cursor = "pointer";
-                    element.addEventListener("click", () => {
-                        window.location.href = url;
-                    });
-                }
-            });
-        });
+            const url = `/Products/Details/${productId}?returnUrl=${encodeURIComponent(returnUrl)}`;
 
-        document.querySelectorAll(".image-switch").forEach(button => {
-            button.addEventListener("click", event => {
+            arrow.style.cursor = "pointer";
+
+            arrow.addEventListener("click", event => {
+                event.preventDefault();
                 event.stopPropagation();
 
-                const card = button.closest(".product-card");
-                card.classList.toggle("show-second");
+                window.location.href = url;
             });
         });
+        
+        // Podgląd dwóch zdjęć produktu za pomocą strzałek przy nazwie.
+
+        document.querySelectorAll(".product-card").forEach(card => {
+            const imageBox = card.querySelector(".product-image-box");
+            const images = imageBox?.querySelectorAll(".product-image");
+            const title = card.querySelector("h3");
+
+            if (!imageBox || !images || images.length < 2 || !title) {
+                return;
+            }
+
+            const nameRow = document.createElement("div");
+            nameRow.className = "product-name-row";
+
+            const prev = document.createElement("button");
+            prev.type = "button";
+            prev.className = "photo-slider-button";
+            prev.setAttribute("aria-label", "Poprzednie zdjęcie");
+            prev.textContent = "‹";
+
+            const next = document.createElement("button");
+            next.type = "button";
+            next.className = "photo-slider-button";
+            next.setAttribute("aria-label", "Następne zdjęcie");
+            next.textContent = "›";
+
+            title.parentNode.insertBefore(nameRow, title);
+
+            nameRow.appendChild(prev);
+            nameRow.appendChild(title);
+            nameRow.appendChild(next);
+
+            let currentImage = 0;
+
+            function showImage(index) {
+                currentImage = index;
+                card.classList.toggle("show-second", currentImage === 1);
+            }
+
+            prev.addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                showImage(currentImage === 0 ? 1 : 0);
+            });
+
+            next.addEventListener("click", event => {
+                event.preventDefault();
+                event.stopPropagation();
+                showImage(currentImage === 0 ? 1 : 0);
+            });
+        });
+
+
+
+
+        // Przewijanie sliderów.
         document.querySelectorAll(".slider-wrapper").forEach(wrapper => {
             const slider = wrapper.querySelector(".product-slider");
             const prev = wrapper.querySelector(".slider-button.prev");
             const next = wrapper.querySelector(".slider-button.next");
 
+            if (!slider || !prev || !next) {
+                return;
+            }
+
             prev.addEventListener("click", () => {
-                slider.scrollBy({ left: -slider.clientWidth * 0.8, behavior: "smooth" });
+                slider.scrollBy({
+                    left: -slider.clientWidth * 0.8,
+                    behavior: "smooth"
+                });
             });
 
             next.addEventListener("click", () => {
-                slider.scrollBy({ left: slider.clientWidth * 0.8, behavior: "smooth" });
+                slider.scrollBy({
+                    left: slider.clientWidth * 0.8,
+                    behavior: "smooth"
+                });
             });
         });
     </script>
