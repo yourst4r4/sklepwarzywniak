@@ -112,15 +112,16 @@ public class OrdersController : Controller
             return View(model);
         }
 
-        var goodsNet = cartItems.Sum(item => item.Product!.PriceNet * item.Quantity);
+        var goodsNet = cartItems.Sum(GetNetPriceForQuantity);        
         var goodsGross = cartItems.Sum(item =>
         {
             var product = item.Product!;
-            var unitGross = Math.Round(
-                product.PriceNet * (1m + product.VatRate!.Rate / 100m),
+            var netPrice = GetNetPriceForQuantity(item);
+
+            return Math.Round(
+                netPrice * (1m + product.VatRate!.Rate / 100m),
                 2,
                 MidpointRounding.AwayFromZero);
-            return unitGross * item.Quantity;
         });
 
         var order = new Order
@@ -144,14 +145,22 @@ public class OrdersController : Controller
                     2,
                     MidpointRounding.AwayFromZero);
 
+                var selectedNetPrice = GetNetPriceForQuantity(item);
+
+                var selectedGrossPrice = Math.Round(
+                    selectedNetPrice * (1m + vatRate.Rate / 100m),
+                    2,
+                    MidpointRounding.AwayFromZero);
+
                 return new OrderItem
                 {
                     ProductId = product.Id,
                     ProductName = product.Name,
                     ProductSymbol = product.Symbol,
-                    Quantity = item.Quantity,
-                    UnitPriceNet = product.PriceNet,
-                    UnitPriceGross = unitGross,
+                    Quantity = 1,
+                    Unit = GetSelectedUnit(item),
+                    UnitPriceNet = selectedNetPrice,
+                    UnitPriceGross = selectedGrossPrice,
                     VatRate = vatRate.Rate,
                     VatExempt = vatRate.IsExempt
                 };
@@ -332,30 +341,80 @@ public class OrdersController : Controller
         SetTotals(model);
         return model;
     }
-
+    
     private static void SetTotals(CheckoutViewModel model)
     {
         model.TotalNet = Math.Round(
-            model.CartItems.Sum(item => item.Product!.PriceNet * item.Quantity),
+            model.CartItems.Sum(GetNetPriceForQuantity),
             2,
             MidpointRounding.AwayFromZero);
 
         var goodsGross = model.CartItems.Sum(item =>
         {
             var product = item.Product!;
-            var unitGross = Math.Round(
-                product.PriceNet * (1m + product.VatRate!.Rate / 100m),
+            var netPrice = GetNetPriceForQuantity(item);
+
+            return Math.Round(
+                netPrice * (1m + product.VatRate!.Rate / 100m),
                 2,
                 MidpointRounding.AwayFromZero);
-            return unitGross * item.Quantity;
         });
 
         model.ShippingPrice = model.ShippingMethods
             .FirstOrDefault(method => method.Id == model.ShippingMethodId)?.Price ?? 0m;
+
         model.TotalGross = Math.Round(
             goodsGross + model.ShippingPrice,
             2,
             MidpointRounding.AwayFromZero);
+    }
+
+    private static bool IsWeightProduct(Product product)
+    {
+        return product.Unit.Trim().ToLowerInvariant() != "szt.";
+    }
+
+    private static decimal GetUnitGrams(Product product)
+    {
+        var unit = product.Unit.Trim().ToLowerInvariant();
+
+        if (unit.Contains("kg"))
+            return 1000m;
+
+        if (unit.Contains("500"))
+            return 500m;
+
+        if (unit.Contains("250"))
+            return 250m;
+
+        if (unit.Contains("125"))
+            return 125m;
+
+        if (unit.Contains("100"))
+            return 100m;
+
+        throw new InvalidOperationException(
+            $"Nieobsługiwana jednostka produktu: {product.Unit}");
+    }
+
+    private static decimal GetNetPriceForQuantity(CartItem item)
+    {
+        var product = item.Product!;
+
+        if (!IsWeightProduct(product))
+            return product.PriceNet * item.Quantity;
+
+        var grams = GetUnitGrams(product);
+        var pricePer100g = product.PriceNet * 100m / grams;
+
+        return pricePer100g * item.Quantity;
+    }
+
+    private static string GetSelectedUnit(CartItem item)
+    {
+        return IsWeightProduct(item.Product!)
+            ? $"{item.Quantity * 100} g"
+            : $"{item.Quantity} szt.";
     }
 
     private async Task<List<CartItem>> GetCartItemsAsync(long userId)

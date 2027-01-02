@@ -17,11 +17,20 @@ public class CartController : Controller
     {
         _context = context;
     }
+    
+    private static bool IsWeightProduct(Product product)
+    {
+        return product.Unit != "szt.";
+    }
+
+    private static int GetMaxQuantity(Product product)
+    {
+        return IsWeightProduct(product) ? 10 : 10;
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add(long productId)
-    {
+    public async Task<IActionResult> Add(long productId, int quantity = 1)    {
         var userIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (!long.TryParse(userIdText, out var userId))
@@ -29,14 +38,19 @@ public class CartController : Controller
             return Challenge();
         }
 
-        var productExists = await _context.Products.AnyAsync(product =>
+        var product = await _context.Products.FirstOrDefaultAsync(product =>
             product.Id == productId &&
             product.IsVisible &&
             product.DeletedAt == null);
 
-        if (!productExists)
+        if (product == null)
         {
             return NotFound();
+        }
+        
+        if (quantity < 1 || quantity > 10)
+        {
+            return BadRequest();
         }
 
         var cart = await _context.Carts
@@ -64,12 +78,15 @@ public class CartController : Controller
             cart.CartItems.Add(new CartItem
             {
                 ProductId = productId,
-                Quantity = 1
+                Quantity = quantity
             });
         }
         else
         {
-            item.Quantity++;
+            item.Quantity = Math.Min(
+                item.Quantity + quantity,
+                10
+            );
         }
 
         await _context.SaveChangesAsync();
@@ -123,7 +140,15 @@ public class CartController : Controller
         if (item == null)
             return NotFound();
 
-        item.Quantity++;
+        var product = await _context.Products.FindAsync(productId);
+
+        if (product == null)
+            return NotFound();
+
+        if (item.Quantity < 10)
+        {
+            item.Quantity++;
+        }
 
         await _context.SaveChangesAsync();
 
@@ -131,6 +156,36 @@ public class CartController : Controller
 
         return RedirectToAction(nameof(ShowCart));
     }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetQuantity(long productId, int quantity)
+    {
+        var userIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!long.TryParse(userIdText, out var userId))
+            return Challenge();
+
+        var item = await _context.CartItems
+            .Include(ci => ci.Cart)
+            .FirstOrDefaultAsync(ci =>
+                ci.ProductId == productId &&
+                ci.Cart.UserId == userId);
+
+        if (item == null)
+            return NotFound();
+
+        if (quantity < 1 || quantity > 10)
+            return BadRequest();
+
+        item.Quantity = quantity;
+
+        await _context.SaveChangesAsync();
+        await UpdateCartCount(userId);
+
+        return RedirectToAction(nameof(ShowCart));
+    }
+    
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -204,3 +259,5 @@ public class CartController : Controller
     }
 
 }
+
+

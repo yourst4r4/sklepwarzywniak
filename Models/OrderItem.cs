@@ -27,6 +27,11 @@ public class OrderItem
 
     [Column("quantity")]
     public int Quantity { get; set; }
+    
+    [Required]
+    [StringLength(20)]
+    [Column("unit")]
+    public string Unit { get; set; } = "szt.";
 
     [Column("unit_price_net", TypeName = "numeric(12,2)")]
     public decimal UnitPriceNet { get; set; }

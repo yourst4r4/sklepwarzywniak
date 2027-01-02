@@ -11,24 +11,60 @@
     {
         returnUrl = Url.Action("List", "Products") ?? "/";
     }
+
+    var images = new[] { Model.ImageUrl, Model.ImageUrl2 }
+        .Where(image => !string.IsNullOrWhiteSpace(image))
+        .Select(image => Url.Content(image!))
+        .ToArray();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/details.css" asp-append-version="true" />
 }
 
 <div class="container py-4">
+
     <a href="@returnUrl" class="btn btn-outline-secondary mb-4">
         ← Wróć
     </a>
 
     <div class="row g-4">
+
         <div class="col-md-6">
-            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-            {
-                <img src="@Model.ImageUrl"
-                     alt="@Model.Name"
-                     class="img-fluid rounded shadow-sm" />
-            }
+
+            <div class="product-gallery">
+
+                @if (images.Length > 0)
+                {
+                    <img src="@images[0]"
+                         alt="@Model.Name"
+                         class="product-gallery-image"
+                         id="mainProductImage" />
+                }
+
+                @if (images.Length > 1)
+                {
+                    <button type="button"
+                            class="gallery-arrow gallery-prev"
+                            id="previousProductImage"
+                            aria-label="Poprzednie zdjęcie">
+                        ‹
+                    </button>
+
+                    <button type="button"
+                            class="gallery-arrow gallery-next"
+                            id="nextProductImage"
+                            aria-label="Następne zdjęcie">
+                        ›
+                    </button>
+                }
+
+            </div>
+
         </div>
 
         <div class="col-md-6">
+
             <h1>@Model.Name</h1>
 
             <p class="text-muted">
@@ -36,15 +72,21 @@
             </p>
 
             <p class="fs-5 mb-1">
-                @if (showNetPrices)
-                {
-                    <span>Cena netto: <strong>@Model.PriceNet.ToString("0.00") zł</strong></span>
-                }
-                else
-                {
-                    <span>Cena brutto: <strong>@grossPrice.ToString("0.00") zł</strong></span>
-                }
-            </p>
+    @if (showNetPrices)
+    {
+        <span>
+            Cena netto:
+            <strong>@Model.PriceNet.ToString("0.00") zł / @Model.Unit</strong>
+        </span>
+    }
+    else
+    {
+        <span>
+            Cena brutto:
+            <strong>@grossPrice.ToString("0.00") zł / @Model.Unit</strong>
+        </span>
+    }
+</p>
 
             <p class="text-muted">
                 @if (Model.VatRate?.IsExempt == true)
@@ -59,19 +101,128 @@
 
             @if (User.IsInRole("Admin"))
             {
-                <a asp-action="EditVatRate" asp-route-id="@Model.Id" class="btn btn-outline-secondary mb-3">
+                <a asp-action="EditVatRate"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-secondary mb-3">
                     Zmień stawkę VAT
                 </a>
             }
 
-            <form asp-controller="Cart" asp-action="Add" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="productId" value="@Model.Id" />
+            @{
+    var isWeightProduct = !string.Equals(
+        Model.Unit?.Trim(),
+        "szt.",
+        StringComparison.OrdinalIgnoreCase);
+}
 
-                <button type="submit" class="btn btn-success">
-                    Dodaj do koszyka
-                </button>
-            </form>
+<form asp-controller="Cart" asp-action="Add" method="post" id="addToCartForm">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="productId" value="@Model.Id" />
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Wybierz ilość:</label>
+
+        <div class="d-flex align-items-center gap-3">
+            <button type="button"
+                    class="btn btn-outline-success"
+                    id="quantityMinus">
+                −
+            </button>
+
+            <strong id="selectedQuantity" class="fs-5">
+                @(isWeightProduct ? "100 g" : "1 szt.")
+            </strong>
+
+            <button type="button"
+                    class="btn btn-outline-success"
+                    id="quantityPlus">
+                +
+            </button>
+        </div>
+
+        <input type="hidden"
+               name="quantity"
+               id="selectedQuantityInput"
+               value="1" />
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Dodaj do koszyka
+    </button>
+</form>
+
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const isWeightProduct = @isWeightProduct.ToString().ToLower();
+
+            const minusButton = document.getElementById("quantityMinus");
+            const plusButton = document.getElementById("quantityPlus");
+            const quantityText = document.getElementById("selectedQuantity");
+            const quantityInput = document.getElementById("selectedQuantityInput");
+
+            let quantity = 1;
+
+            function updateQuantity() {
+                quantityInput.value = quantity;
+
+                quantityText.textContent = isWeightProduct
+                    ? `${quantity * 100} g`
+                    : `${quantity} szt.`;
+
+                minusButton.disabled = quantity === 1;
+                plusButton.disabled = quantity === 10;
+            }
+
+            minusButton.addEventListener("click", function () {
+                if (quantity > 1) {
+                    quantity--;
+                    updateQuantity();
+                }
+});
+
+            plusButton.addEventListener("click", function () {
+                if (quantity < 10) {
+                    quantity++;
+                    updateQuantity();
+                }
+});
+
+            updateQuantity();
+            
+            const images = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(images));
+
+            const mainImage = document.getElementById("mainProductImage");
+            const previousButton = document.getElementById("previousProductImage");
+            const nextButton = document.getElementById("nextProductImage");
+
+            if (!mainImage || images.length < 2) {
+                return;
+            }
+
+            let currentImage = 0;
+
+            function changeProductImage(direction) {
+
+                currentImage = (currentImage + direction + images.length) % images.length;
+
+                mainImage.src = images[currentImage];
+            }
+
+            previousButton?.addEventListener("click", function () {
+                changeProductImage(-1);
+            });
+
+            nextButton?.addEventListener("click", function () {
+                changeProductImage(1);
+            });
+
+        });
+    </script>
+}

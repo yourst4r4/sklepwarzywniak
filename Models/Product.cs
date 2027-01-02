@@ -25,8 +25,15 @@ public class Product
     [Column("image_url")]
     public string? ImageUrl { get; set; }
 
+	[Column("image_url2")]
+	public string? ImageUrl2 { get; set; }
+
     [Column("price_net")]
     public decimal PriceNet { get; set; }
+
+	[StringLength(20)]
+	[Column("unit")]
+	public string Unit { get; set; } = "1 kg";
 
     [Column("vat_rate_id")]
     public long VatRateId { get; set; }

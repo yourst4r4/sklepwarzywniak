@@ -70,7 +70,41 @@
                             </button>
                         </form>
 
-                        <strong>@item.Quantity</strong>
+                        <form asp-controller="Cart"
+                              asp-action="SetQuantity"
+                              method="post"
+                              class="d-flex align-items-center gap-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+
+                            <label class="mb-0">Ilość:</label>
+
+                            <select name="quantity"
+                                    class="form-select"
+                                    style="width: 120px;"
+                                    onchange="this.form.submit()">
+
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    var isWeight = item.Product!.Unit.Trim().ToLower() != "szt.";
+
+                                    var optionText = isWeight
+                                        ? $"{i * 100} g"
+                                        : $"{i} szt.";
+
+                                    if (item.Quantity == i)
+                                    {
+                                        <option value="@i" selected>@optionText</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@i">@optionText</option>
+                                    }
+                                }
+                            </select>
+                        </form>
 
                         <form asp-controller="Cart" asp-action="Increase" method="post">
                             @Html.AntiForgeryToken()
